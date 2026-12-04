@@ -3,8 +3,6 @@
 # Written from the meaning of CADCraft English strings; no proprietary translations copied.
 # UTF-8: context<TAB>English source<TAB>Czech translation.
 # @plural = one|few|other forms for integer counts.
-# ArtCraft feature naming
-# Dimension styles and dimension properties
 	Apply	Použít
 	Attach DWG...	Připojit DWG...
 	Bind	Svázat
@@ -1473,7 +1471,13 @@ menu	Modify	Modifikace
 	This drawing has no blocks.	Tento výkres neobsahuje žádné bloky.
 	This library has no drawings or blocks.	Tato knihovna neobsahuje žádné výkresy ani bloky.
 	Only the first {n} are shown.	Zobrazuje se pouze prvních {n}.
+	Use system title bar	Použít systémové záhlaví okna
+	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Zobrazí nad záhlavím CADCraftu jednoduché záhlaví s tlačítky okna. GNOME aplikacím záhlaví nekreslí, takže toto nesleduje jeho motiv.
+
+# ArtCraft feature naming
 	Additional Tools	Další nástroje
+
+# Dimension styles and dimension properties
 	<style overrides>	<přepsání stylu>
 	A dimension style with this name already exists.	Kótovací styl s tímto názvem již existuje.
 	Above	Nad
