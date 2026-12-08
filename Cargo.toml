@@ -6,7 +6,7 @@ exclude = ["vendor/wgpu-hal"]
 # default-members
 
 [workspace.package]
-version = "0.21.20"
+version = "0.21.21"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
