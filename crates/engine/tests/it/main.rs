@@ -73,6 +73,7 @@ mod dview;
 mod dyn_input;
 mod dynamic_block_data;
 mod dynamic_grips;
+mod esc_select_objects;
 mod explode_stretched;
 mod extend_polyline_arc_end;
 mod extend_polyline_end_choice;
@@ -113,6 +114,7 @@ mod layer_merge_delete;
 mod layer_name_control_chars;
 mod layer_state_cmdline;
 mod layoff_repeat;
+mod layout_extents_sheet_viewport;
 mod layout_prompts;
 mod leader_command;
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
