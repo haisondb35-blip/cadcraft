@@ -153,6 +153,9 @@ struct Fmt {
     over: bool,
     wf: f64,
     oblique: f64,
+    /// Italic was asked for (`\f…|i1`) and the font has no italic face (Tahoma): the glyphs lean
+    /// [`MADE_SLANT`] further, as the other Craft apps draw such a font.
+    made_slant: bool,
     /// `\A`: vertical alignment of tolerance stacks (`^`) on the line: 0 bottom, 1 centre, 2 top.
     valign: u8,
 }
@@ -192,8 +195,13 @@ fn num(a: &str) -> Option<f64> {
     a.trim().parse::<f64>().ok().filter(|v| v.is_finite())
 }
 
-/// `\fArial|b1|i0|c0|p34;` → the font, trying a bold/italic face first.
-fn font_switch(a: &str) -> Option<TextFont> {
+/// The lean drawn into italic type whose font has no italic face: a fifth of the height
+/// (atan 0.2, about 11.3°).
+const MADE_SLANT: f64 = 0.197_395_559_849_880_75;
+
+/// `\fArial|b1|i0|c0|p34;` → the font, trying a bold/italic face first, and whether italic was
+/// asked for that the font found doesn't have.
+fn font_switch(a: &str) -> Option<(TextFont, bool)> {
     let mut parts = a.split('|');
     let name = parts.next().unwrap_or("").trim();
     if name.is_empty() {
@@ -216,11 +224,14 @@ fn font_switch(a: &str) -> Option<TextFont> {
     if let Some(st) = style {
         for cand in [format!("{name} {st}"), format!("{name}-{}", st.replace(' ', "")), format!("{name}{}", if bold { "bd" } else { "i" })] {
             if let Some(f) = crate::ttf::find(&cand) {
-                return Some(TextFont::Outline(f));
+                let slant = italic && !f.is_italic();
+                return Some((TextFont::Outline(f), slant));
             }
         }
     }
-    Some(TextFont::resolve(name))
+    let font = TextFont::resolve(name);
+    let slant = italic && matches!(&font, TextFont::Outline(f) if !f.is_italic());
+    Some((font, slant))
 }
 
 /// Parse MTEXT contents into words, spaces and paragraph breaks with their formats.
@@ -270,6 +281,7 @@ fn parse(contents: &str, base: Fmt) -> (Vec<Atom>, Vec<Fmt>) {
             over: false,
             wf: 1.0,
             oblique: 0.0,
+            made_slant: false,
             valign: 1,
         });
         f(&mut n);
@@ -298,8 +310,11 @@ fn parse(contents: &str, base: Fmt) -> (Vec<Atom>, Vec<Fmt>) {
                 word.push((Seg::Stack(top, bottom, sep.unwrap_or('/')), cur));
             }
             Token::Argument('f' | 'F', a) => {
-                if let Some(font) = font_switch(a) {
-                    derive(&mut fmts, &mut cur, &|f| f.font = font.clone());
+                if let Some((font, slant)) = font_switch(a) {
+                    derive(&mut fmts, &mut cur, &|f| {
+                        f.font = font.clone();
+                        f.made_slant = slant;
+                    });
                 }
             }
             Token::Argument('H', a) => {
@@ -454,7 +469,8 @@ fn seg_shape(seg: &Seg, format: &Fmt, origin_x: f64) -> Shaped {
         if text.is_empty() {
             return Shaped::default();
         }
-        let mut sh = shape_line(&format.font, text, size, format.wf, format.oblique);
+        let oblique = if format.made_slant { format.oblique + MADE_SLANT } else { format.oblique };
+        let mut sh = shape_line(&format.font, text, size, format.wf, oblique);
         sh.map(|point| point + at);
         sh
     };
@@ -646,7 +662,7 @@ pub fn layout_mtext_with(contents: &str, p: &MTextParams) -> MTextLayout {
     let width = if p.width.is_finite() && p.width > 0.0 { p.width } else { 0.0 };
     let rotation = if p.rotation.is_finite() { p.rotation } else { 0.0 };
     let oblique = if p.oblique.is_finite() { p.oblique } else { 0.0 };
-    let base = Fmt { font: p.font.clone(), height: h, color: None, under: false, over: false, wf, oblique, valign: 1 };
+    let base = Fmt { font: p.font.clone(), height: h, color: None, under: false, over: false, wf, oblique, made_slant: false, valign: 1 };
     if para::needed(contents, p) {
         return para::layout(contents, p, &base);
     }
@@ -763,6 +779,22 @@ mod tests {
         assert!(!layout_mtext("plain text", Vec2::ZERO, 1.0, 0.0, 1, 0.0, 1.0).truncated);
     }
 
+    /// Italic asked of a font with no italic face (Tahoma, Vazirmatn) leans, as the other Craft
+    /// apps draw it, instead of printing upright. Skipped where neither font is installed.
+    #[test]
+    fn italic_of_a_font_without_one_leans() {
+        let Some(name) = ["Tahoma", "Vazirmatn"].into_iter().find(|n| crate::ttf::find(n).is_some_and(|f| !f.is_italic())) else {
+            eprintln!("skipped: no font without an italic face installed");
+            return;
+        };
+        let (_, slant) = font_switch(&format!("{name}|i1")).unwrap();
+        assert!(slant, "{name} has no italic face");
+        let upright = lay(&format!("{{\\f{name};HHHH}}"), 0.0);
+        let italic = lay(&format!("{{\\f{name}|i1;HHHH}}"), 0.0);
+        assert!(italic.bounds.width() > upright.bounds.width(), "{name}: {:?} vs {:?}", italic.bounds, upright.bounds);
+        assert!(!font_switch(&format!("{name}|i0")).unwrap().1, "upright stays upright");
+    }
+
     #[test]
     fn strips_formatting() {
         assert_eq!(plain_mtext("{\\fArial|b1;Bold}\\Pline 2"), "Bold\nline 2");
@@ -860,7 +892,17 @@ mod tests {
 
     /// The width factor of the last format `parse` derived.
     fn last_wf(contents: &str, base_wf: f64) -> f64 {
-        let base = Fmt { font: TextFont::Stroke, height: 1.0, color: None, under: false, over: false, wf: base_wf, oblique: 0.0, valign: 1 };
+        let base = Fmt {
+            font: TextFont::Stroke,
+            height: 1.0,
+            color: None,
+            under: false,
+            over: false,
+            wf: base_wf,
+            oblique: 0.0,
+            made_slant: false,
+            valign: 1,
+        };
         parse(contents, base).1.last().map_or(f64::NAN, |f| f.wf)
     }
 
@@ -1083,7 +1125,17 @@ mod tests {
         // as wide as the word laid out in one piece (up to kerning).
         let pieces = split_thai(vec![(Seg::Text(text.to_string()), 0)]);
         if one.pieces.iter().any(|p| !p.shaped.glyphs.is_empty()) {
-            let base = Fmt { font: TextFont::Stroke, height: 1.0, color: None, under: false, over: false, wf: 1.0, oblique: 0.0, valign: 1 };
+            let base = Fmt {
+                font: TextFont::Stroke,
+                height: 1.0,
+                color: None,
+                under: false,
+                over: false,
+                wf: 1.0,
+                oblique: 0.0,
+                made_slant: false,
+                valign: 1,
+            };
             let sum: f64 = pieces.iter().flatten().map(|(seg, _)| seg_width(seg, &base)).sum();
             assert!((sum - wide).abs() < 0.01 * wide, "{sum} {wide}");
         }

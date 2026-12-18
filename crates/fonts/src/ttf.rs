@@ -91,6 +91,11 @@ impl Face {
             .is_some_and(|l| l.feature_records().iter().any(|r| tags.contains(&r.feature_tag())))
     }
     /// Whether the face maps `c` to a glyph.
+    /// Whether the face is drawn slanted by design (an italic or oblique face), by its tables.
+    pub fn is_italic(&self) -> bool {
+        self.font().is_some_and(|f| f.attributes().style != skrifa::attribute::Style::Normal)
+    }
+
     pub fn has_glyph(&self, c: char) -> bool {
         self.font().is_some_and(|f| f.charmap().map(c).is_some())
     }
