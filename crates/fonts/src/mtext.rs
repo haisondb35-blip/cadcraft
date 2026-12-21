@@ -811,7 +811,8 @@ pub fn layout_mtext_with(contents: &str, p: &MTextParams) -> MTextLayout {
     let width = if p.width.is_finite() && p.width > 0.0 { p.width } else { 0.0 };
     let rotation = if p.rotation.is_finite() { p.rotation } else { 0.0 };
     let oblique = if p.oblique.is_finite() { p.oblique } else { 0.0 };
-    let base = Fmt { font: p.font.clone(), height: h, color: None, under: false, over: false, wf, tracking: 1.0, oblique, made_slant: false, valign: 1 };
+    let base =
+        Fmt { font: p.font.clone(), height: h, color: None, under: false, over: false, wf, tracking: 1.0, oblique, made_slant: false, valign: 1 };
     if para::needed(contents, p) {
         return para::layout(contents, p, &base);
     }
@@ -994,8 +995,18 @@ mod tests {
         assert_eq!(track_clusters("e\u{301}x\u{200D}y"), ["e\u{301}", "x\u{200D}", "y"]);
         assert_eq!(track_clusters("a"), ["a"]);
         assert!(track_clusters("").is_empty());
-        let base =
-            Fmt { font: TextFont::Stroke, height: 1.0, color: None, under: false, over: false, wf: 1.0, tracking: 2.0, oblique: 0.0, made_slant: false, valign: 1 };
+        let base = Fmt {
+            font: TextFont::Stroke,
+            height: 1.0,
+            color: None,
+            under: false,
+            over: false,
+            wf: 1.0,
+            tracking: 2.0,
+            oblique: 0.0,
+            made_slant: false,
+            valign: 1,
+        };
         let hebrew = "\u{5E9}\u{5DC}\u{5D5}\u{5DD}";
         assert!(!tracked(&base, hebrew));
         assert!((text_width_in(&base, hebrew) - text_width(&base.font, hebrew, 1.0, 1.0)).abs() < 1e-12);
@@ -1048,7 +1059,18 @@ mod tests {
     /// tracked line can't hold many times the allowance before the layout drops it.
     #[test]
     fn a_tracked_segment_stops_shaping_past_the_allowance_left() {
-        let f = Fmt { font: TextFont::Stroke, height: 1.0, color: None, under: false, over: false, wf: 1.0, tracking: 2.0, oblique: 0.0, made_slant: false, valign: 1 };
+        let f = Fmt {
+            font: TextFont::Stroke,
+            height: 1.0,
+            color: None,
+            under: false,
+            over: false,
+            wf: 1.0,
+            tracking: 2.0,
+            oblique: 0.0,
+            made_slant: false,
+            valign: 1,
+        };
         let text = Seg::Text("H".repeat(40));
         let whole = seg_shape(&text, &f, 0.0, &Allowance::new());
         let one = Allowance::cost(&seg_shape(&Seg::Text("H".into()), &f, 0.0, &Allowance::new()));
@@ -1082,7 +1104,9 @@ mod tests {
         assert!(slant, "{name} has no italic face");
         let upright = lay(&format!("{{\\f{name};HHHH}}"), 0.0);
         let italic = lay(&format!("{{\\f{name}|i1;HHHH}}"), 0.0);
-        assert!(italic.bounds.width() > upright.bounds.width(), "{name}: {:?} vs {:?}", italic.bounds, upright.bounds);
+        // The layout box follows the advances, which a slant leaves alone; the outlines lean right.
+        let right = |l: &MTextLayout| l.strokes.iter().flatten().map(|p| p.x).fold(f64::MIN, f64::max);
+        assert!(right(&italic) > right(&upright), "{name}: {} vs {}", right(&italic), right(&upright));
         assert!(!font_switch(&format!("{name}|i0")).unwrap().1, "upright stays upright");
     }
 
@@ -1183,15 +1207,35 @@ mod tests {
 
     /// The width factor of the last format `parse` derived.
     fn last_wf(contents: &str, base_wf: f64) -> f64 {
-        let base =
-            Fmt { font: TextFont::Stroke, height: 1.0, color: None, under: false, over: false, wf: base_wf, tracking: 1.0, oblique: 0.0, made_slant: false, valign: 1 };
+        let base = Fmt {
+            font: TextFont::Stroke,
+            height: 1.0,
+            color: None,
+            under: false,
+            over: false,
+            wf: base_wf,
+            tracking: 1.0,
+            oblique: 0.0,
+            made_slant: false,
+            valign: 1,
+        };
         parse(contents, base).1.last().map_or(f64::NAN, |f| f.wf)
     }
 
     /// The tracking of the last format `parse` derived.
     fn last_tracking(contents: &str) -> f64 {
-        let base =
-            Fmt { font: TextFont::Stroke, height: 1.0, color: None, under: false, over: false, wf: 1.0, tracking: 1.0, oblique: 0.0, made_slant: false, valign: 1 };
+        let base = Fmt {
+            font: TextFont::Stroke,
+            height: 1.0,
+            color: None,
+            under: false,
+            over: false,
+            wf: 1.0,
+            tracking: 1.0,
+            oblique: 0.0,
+            made_slant: false,
+            valign: 1,
+        };
         parse(contents, base).1.last().map_or(f64::NAN, |f| f.tracking)
     }
 
@@ -1430,8 +1474,18 @@ mod tests {
         // as wide as the word laid out in one piece (up to kerning).
         let pieces = split_thai(vec![(Seg::Text(text.to_string()), 0)]);
         if one.pieces.iter().any(|p| !p.shaped.glyphs.is_empty()) {
-            let base =
-                Fmt { font: TextFont::Stroke, height: 1.0, color: None, under: false, over: false, wf: 1.0, tracking: 1.0, oblique: 0.0, made_slant: false, valign: 1 };
+            let base = Fmt {
+                font: TextFont::Stroke,
+                height: 1.0,
+                color: None,
+                under: false,
+                over: false,
+                wf: 1.0,
+                tracking: 1.0,
+                oblique: 0.0,
+                made_slant: false,
+                valign: 1,
+            };
             let sum: f64 = pieces.iter().flatten().map(|(seg, _)| seg_width(seg, &base)).sum();
             assert!((sum - wide).abs() < 0.01 * wide, "{sum} {wide}");
         }
