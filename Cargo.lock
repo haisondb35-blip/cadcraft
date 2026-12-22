@@ -760,7 +760,7 @@ checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
 name = "cadcraft"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
  "cadcraft-engine",
  "cadcraft-io",
@@ -798,12 +798,11 @@ dependencies = [
 
 [[package]]
 name = "cadcraft-cli"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
  "cadcraft-engine",
  "cadcraft-io",
  "cadcraft-mcp",
- "cadcraft-render",
  "clap",
  "clap_complete",
  "clap_mangen",
@@ -814,14 +813,14 @@ dependencies = [
 
 [[package]]
 name = "cadcraft-color"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "cadcraft-constraints"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
  "cadcraft-doc",
  "cadcraft-geom",
@@ -831,7 +830,7 @@ dependencies = [
 
 [[package]]
 name = "cadcraft-doc"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
  "cadcraft-color",
  "cadcraft-geom",
@@ -845,7 +844,7 @@ dependencies = [
 
 [[package]]
 name = "cadcraft-engine"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
  "cadcraft-color",
  "cadcraft-constraints",
@@ -870,12 +869,13 @@ dependencies = [
 
 [[package]]
 name = "cadcraft-fonts"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
  "cadcraft-doc",
  "cadcraft-geom",
  "craft-dxf",
  "craft-font-catalog",
+ "craft-fonts-build",
  "craft-shx",
  "encoding_rs",
  "harfrust 0.16.2",
@@ -886,14 +886,14 @@ dependencies = [
 
 [[package]]
 name = "cadcraft-geom"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "cadcraft-io"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
  "acadrust",
  "cadcraft-color",
@@ -921,10 +921,9 @@ dependencies = [
 
 [[package]]
 name = "cadcraft-mcp"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
  "cadcraft-engine",
- "cadcraft-io",
  "cadcraft-render",
  "clap",
  "craft-automation",
@@ -934,7 +933,6 @@ dependencies = [
  "getrandom 0.4.3",
  "hmac",
  "libc",
- "log",
  "serde_json",
  "sha2 0.10.9",
  "tiny-skia",
@@ -942,7 +940,7 @@ dependencies = [
 
 [[package]]
 name = "cadcraft-render"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
  "cadcraft-color",
  "cadcraft-doc",
@@ -959,8 +957,9 @@ dependencies = [
 
 [[package]]
 name = "cadcraft-ui-egui"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
+ "arboard",
  "cadcraft-color",
  "cadcraft-doc",
  "cadcraft-engine",
@@ -972,6 +971,7 @@ dependencies = [
  "craft-automation",
  "craft-behavior",
  "craft-control",
+ "craft-fonts-build",
  "craft-host",
  "craft-image-codecs",
  "craft-keymap",
@@ -996,12 +996,13 @@ dependencies = [
 
 [[package]]
 name = "cadcraft-web"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
  "cadcraft-engine",
  "cadcraft-fonts",
  "cadcraft-io",
  "cadcraft-ui-egui",
+ "craft-ui",
  "craft-web-api",
  "craft-web-host",
  "eframe",
@@ -8654,9 +8655,10 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 
 [[package]]
 name = "xtask"
-version = "0.22.12"
+version = "0.22.13"
 dependencies = [
  "chrono",
+ "craft-fonts-build",
  "serde_json",
 ]
 
