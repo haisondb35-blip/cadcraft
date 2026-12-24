@@ -372,8 +372,8 @@ fn right_clicking_the_tool_bar_strip_offers_the_menu_bar() {
             app,
         );
     h.run_steps(2);
-    // The right end of the strip holds no button.
-    let at = egui::pos2(1350.0, 17.0);
+    // Right of the tool buttons and left of the AI Assistant button (which keeps the strip's right end) the strip holds no button.
+    let at = egui::pos2(1200.0, 17.0);
     h.event(egui::Event::PointerMoved(at));
     for pressed in [true, false] {
         h.event(egui::Event::PointerButton { pos: at, button: egui::PointerButton::Secondary, pressed, modifiers: egui::Modifiers::NONE });
