@@ -1177,7 +1177,18 @@ mod tests {
     /// run of toggles stops early, and a line over many ruled characters is still one line.
     #[test]
     fn a_tracked_segments_rules_count_against_the_allowance() {
-        let f = Fmt { font: TextFont::Stroke, height: 1.0, color: None, under: false, over: false, wf: 1.0, tracking: 2.0, oblique: 0.0, valign: 1 };
+        let f = Fmt {
+            font: TextFont::Stroke,
+            height: 1.0,
+            color: None,
+            under: false,
+            over: false,
+            wf: 1.0,
+            tracking: 2.0,
+            oblique: 0.0,
+            made_slant: false,
+            valign: 1,
+        };
         let toggled = Seg::Text("%%u%%032%%u%%032".repeat(500));
         let all = seg_shape(&toggled, &f, 0.0, &Allowance::new());
         assert_eq!(all.strokes.len(), 500, "with room, every line is drawn");
